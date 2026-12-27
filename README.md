@@ -1,6 +1,5 @@
 # Clean Take
 
-[![tests](https://github.com/altairmakes/clean-take/actions/workflows/main.yml/badge.svg)](https://github.com/altairmakes/clean-take/actions/workflows/main.yml)
 
 **Make voice recordings sound clean, right in the browser.** Drop in a recording (or the sound of a video), and Clean Take removes hiss and hum, evens out the volume, shortens long pauses and sets the loudness for a podcast, a video or an audiobook. Nothing is uploaded: all the audio processing is plain JavaScript running on the page.
 
@@ -45,7 +44,7 @@ The audiobook preset targets RMS -20 dB with sample peaks at or below -3.5 dB, t
 npm test        # or: node --test tests/
 ```
 
-22 tests, no dependencies. They run on every push (badge above).
+22 tests, no dependencies. Run them with `node --test tests/`.
 
 ## Problems I had to solve
 
