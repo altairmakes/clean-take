@@ -1,0 +1,8 @@
+/* Familjen Grotesk (variable, latin) from @fontsource-variable/familjen-grotesk 5.3.1. SIL Open Font License, see fonts/OFL.txt. */
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/familjen-grotesk.woff2") format("woff2");
+}

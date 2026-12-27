@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean Take: clean up voice recordings in your browser</title>
+<meta name="description" content="Remove hiss and hum, even out volume, shorten long pauses and hit -16 LUFS for podcasts, -14 for video or ACX for audiobooks. Free, runs in your browser, nothing is uploaded.">
+<meta name="google-site-verification" content="C5LZsVQWWza1w16e-MsJ28sj8_MYkYz0toXIkgbIr5E" />
+<link rel="canonical" href="https://altairmakes.github.io/clean-take/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Clean Take: make your voice recordings sound clean">
+<meta property="og:description" content="Hiss, hum, uneven volume, long pauses and loudness, fixed in your browser. Free, no upload, no account.">
+<meta property="og:url" content="https://altairmakes.github.io/clean-take/">
+<meta property="og:image" content="https://altairmakes.github.io/clean-take/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b3a52">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232d4bff'/%3E%3Cpath d='M6 17h3l2-6 3 12 3-9 2 5 2-2h5' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="vendor/lenis.css">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Clean Take","url":"https://altairmakes.github.io/clean-take/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Clean up voice recordings in the browser: noise reduction, hum removal, leveling, pause trimming and loudness normalization to -16 LUFS, -14 LUFS or ACX audiobook rules."}
+</script>
+</head>
+<body>
+<canvas class="scene" id="scene" aria-hidden="true"></canvas>
+<div class="veil" id="veil" aria-hidden="true"></div>
+<a class="skip" href="#studio">Skip to the studio</a>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top" rel="home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M6 17h3l2-6 3 12 3-9 2 5 2-2h5"/></svg>
+    Clean Take
+  </a>
+  <nav class="topbar-nav" aria-label="Sections">
+    <a href="#fixes">What it fixes</a>
+    <a href="#targets">Loudness targets</a>
+    <a href="#faq">FAQ</a>
+    <a class="nav-cta" href="#studio">Clean a recording</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <div class="hero-copy">
+      <h1 class="hero-title" id="h1">Make your voice recordings sound clean.</h1>
+      <p class="hero-sub">Drop in a recording or make one. Clean Take removes hiss and hum, evens out your volume, shortens long pauses and sets the right loudness for a podcast, a video or an audiobook. It all runs in your browser, so your audio is never uploaded.</p>
+      <div class="hero-act">
+        <a class="btn btn-main" href="#studio">Clean a recording</a>
+        <button class="btn btn-glass" type="button" id="heroPlay" aria-pressed="false"><span class="ico-play" aria-hidden="true"></span><span class="lbl">Hear the sample</span></button>
+      </div>
+    </div>
+
+    <div class="hero-card glass" id="heroCard">
+      <div class="hc-top">
+        <p class="hc-title">Sample: a real voice with a fan, hum and uneven levels added</p>
+        <div class="seg seg-sm" role="group" aria-label="Which version to hear">
+          <button type="button" data-ver="before" aria-pressed="true">Before</button>
+          <button type="button" data-ver="after" aria-pressed="false">After</button>
+        </div>
+      </div>
+      <canvas class="hc-wave" id="heroWave" role="img" aria-label="Waveform of the sample recording before and after cleanup"></canvas>
+      <dl class="hc-stats" id="heroStats">
+        <div><dt>Loudness</dt><dd data-k="lufs">-</dd></div>
+        <div><dt>Noise floor</dt><dd data-k="floor">-</dd></div>
+        <div><dt>Length</dt><dd data-k="len">-</dd></div>
+      </dl>
+    </div>
+    <p class="hero-note">The near ridge in the picture is drawn from the sample's loudness. Scroll, and it gets cleaned.</p>
+  </section>
+
+  <section class="studio" id="studio" aria-labelledby="studioTitle">
+    <div class="studio-head">
+      <h2 id="studioTitle">The studio</h2>
+      <p>Audio or video files up to 30 minutes. Everything happens on this device.</p>
+    </div>
+
+    <div class="sheet" id="sheet">
+      <!-- empty state -->
+      <div class="start" id="start">
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.aac,.ogg,.opus,.flac,.webm,.mp4,.mov" hidden>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V11m0 0-7 7m7-7 7 7M10 30v5a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3v-5"/></svg>
+          <span class="drop-big">Drop an audio or video file</span>
+          <span class="drop-small">or click to choose one. WAV, MP3, M4A, MP4, MOV, WebM and more.</span>
+        </label>
+        <div class="start-side">
+          <button class="btn btn-line" type="button" id="recBtn"><span class="rec-dot" aria-hidden="true"></span>Record with your mic</button>
+          <button class="btn btn-line" type="button" id="sampleBtn">Try the sample</button>
+          <p class="start-tip">Recording here skips your browser's own noise filters, so Clean Take gets the raw sound.</p>
+        </div>
+      </div>
+
+      <!-- recording state -->
+      <div class="recording" id="recording" hidden>
+        <div class="rec-meter"><i id="recLevel"></i></div>
+        <p class="rec-time" id="recTime">0:00</p>
+        <p class="rec-hint">Talk the way you normally would. Pauses are fine.</p>
+        <button class="btn btn-main" type="button" id="recStop">Stop and clean</button>
+      </div>
+
+      <!-- busy state -->
+      <div class="busy" id="busy" hidden>
+        <div class="bar"><i id="busyBar"></i></div>
+        <p id="busyText">Reading the file…</p>
+      </div>
+
+      <!-- editor -->
+      <div class="editor" id="editor" hidden>
+        <div class="ed-top">
+          <div class="ed-file">
+            <p class="ed-name" id="edName">recording.wav</p>
+            <p class="ed-meta" id="edMeta">-</p>
+          </div>
+          <div class="seg seg-presets" role="radiogroup" aria-label="Where it's going" id="presets">
+            <button type="button" role="radio" data-preset="podcast" aria-checked="true">Podcast<small>-16 LUFS</small></button>
+            <button type="button" role="radio" data-preset="video" aria-checked="false">Video for X, YouTube<small>-14 LUFS</small></button>
+            <button type="button" role="radio" data-preset="audiobook" aria-checked="false">Audiobook<small>ACX rules</small></button>
+          </div>
+        </div>
+
+        <div class="ed-main">
+          <div class="lanes" id="lanes">
+            <div class="lane">
+              <p class="lane-name">Original</p>
+              <canvas id="waveBefore" role="img" aria-label="Original waveform with the long pauses marked"></canvas>
+            </div>
+            <div class="lane">
+              <p class="lane-name">Cleaned <span id="afterLen"></span></p>
+              <canvas id="waveAfter" role="img" aria-label="Cleaned waveform"></canvas>
+            </div>
+            <p class="lane-help" id="laneHelp">Blue stripes are long pauses that get shortened. Click one to keep it as it is.</p>
+            <p class="lane-help">Both versions play at the same comfortable volume. The file you download is at the full target loudness.</p>
+          </div>
+
+          <div class="transport">
+            <button class="play" type="button" id="play" aria-label="Play"><span class="ico-play" aria-hidden="true"></span></button>
+            <div class="seg" role="group" aria-label="Which version to hear" id="abSeg">
+              <button type="button" data-ab="before" aria-pressed="false">Original</button>
+              <button type="button" data-ab="after" aria-pressed="true">Cleaned</button>
+            </div>
+            <p class="clock" id="clock">0:00 / 0:00</p>
+            <p class="status" id="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="ed-grid">
+          <fieldset class="controls">
+            <legend>Fixes</legend>
+            <div class="ctl">
+              <label for="noise">Background noise <output id="noiseOut">60%</output></label>
+              <input type="range" id="noise" min="0" max="100" value="60">
+              <p class="ctl-help">Hiss, fans, air conditioning, room tone.</p>
+            </div>
+            <div class="ctl">
+              <label for="level">Even out volume <output id="levelOut">80%</output></label>
+              <input type="range" id="level" min="0" max="100" value="80">
+              <p class="ctl-help">Brings quiet and loud sentences closer together.</p>
+            </div>
+            <div class="ctl ctl-row">
+              <span class="ctl-label" id="humLabel">Mains hum</span>
+              <div class="seg seg-sm" role="radiogroup" aria-labelledby="humLabel" id="hum">
+                <button type="button" role="radio" data-hum="auto" aria-checked="true">Auto</button>
+                <button type="button" role="radio" data-hum="60" aria-checked="false">60 Hz</button>
+                <button type="button" role="radio" data-hum="50" aria-checked="false">50 Hz</button>
+                <button type="button" role="radio" data-hum="off" aria-checked="false">Off</button>
+              </div>
+              <p class="ctl-help" id="humHelp">Looks for the buzz from power lines.</p>
+            </div>
+            <label class="check"><input type="checkbox" id="highpass" checked> Cut low rumble <span>(below 80 Hz: desk bumps, traffic, handling)</span></label>
+            <label class="check"><input type="checkbox" id="compress" checked> Gentle compression <span>(tames sudden loud words)</span></label>
+            <div class="ctl">
+              <label class="check"><input type="checkbox" id="pausesOn" checked> Shorten long pauses</label>
+              <div class="pause-nums" id="pauseNums">
+                <label>Longer than <select id="minPause"><option value="0.7">0.7 s</option><option value="1" selected>1 s</option><option value="1.5">1.5 s</option><option value="2">2 s</option></select></label>
+                <label>keep <select id="keep"><option value="0.3">0.3 s</option><option value="0.5" selected>0.5 s</option><option value="0.7">0.7 s</option><option value="1">1 s</option></select></label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="readout">
+            <table class="meters" id="meters">
+              <caption>Measured</caption>
+              <thead><tr><th scope="col"></th><th scope="col">Original</th><th scope="col">Cleaned</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Loudness</th><td data-b="lufs"></td><td data-a="lufs"></td></tr>
+                <tr><th scope="row">True peak</th><td data-b="tp"></td><td data-a="tp"></td></tr>
+                <tr><th scope="row">Volume swings</th><td data-b="lra"></td><td data-a="lra"></td></tr>
+                <tr><th scope="row">Noise floor</th><td data-b="floor"></td><td data-a="floor"></td></tr>
+                <tr><th scope="row">Length</th><td data-b="len"></td><td data-a="len"></td></tr>
+              </tbody>
+            </table>
+            <ul class="checks" id="checks" aria-label="Target checks"></ul>
+            <div class="export">
+              <button class="btn btn-main" type="button" id="download">Download WAV</button>
+              <label class="bits">Quality <select id="bits"><option value="16" selected>16-bit</option><option value="24">24-bit</option></select></label>
+              <button class="btn btn-quiet" type="button" id="newFile">Use another file</button>
+            </div>
+            <p class="export-note" id="exportNote"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fixes" id="fixes" aria-labelledby="fixesTitle">
+    <div class="sec-head">
+      <h2 id="fixesTitle">Five things that make home recordings sound cheap</h2>
+      <p>Each picture below is the real sample from the top of the page, measured in your browser before and after.</p>
+    </div>
+    <div class="fix-list">
+      <article class="fix">
+        <canvas class="fix-pic" data-pic="noise" role="img" aria-label="Noise in a pause before and after"></canvas>
+        <div class="fix-text"><h3>Hiss and room noise</h3><p>Clean Take listens to the quietest moments to learn what your room sounds like, then turns those sounds down everywhere, most of all between words.</p><p class="fix-num" data-num="noise"></p></div>
+      </article>
+      <article class="fix">
+        <canvas class="fix-pic" data-pic="hum" role="img" aria-label="Spectrum with mains hum peaks before and after"></canvas>
+        <div class="fix-text"><h3>Electrical hum</h3><p>Power lines buzz at 60 Hz in the US (50 Hz in Europe and most of Asia). Clean Take finds the exact pitch of the buzz and subtracts it and its echoes up the scale, so your voice is not touched.</p><p class="fix-num" data-num="hum"></p></div>
+      </article>
+      <article class="fix">
+        <canvas class="fix-pic" data-pic="level" role="img" aria-label="Loudness of each sentence before and after"></canvas>
+        <div class="fix-text"><h3>Quiet and loud sentences</h3><p>People lean in, turn away and trail off. A slow automatic gain brings each sentence toward the same level, and it only listens to speech, so silence is never pumped up.</p><p class="fix-num" data-num="level"></p></div>
+      </article>
+      <article class="fix">
+        <canvas class="fix-pic" data-pic="pauses" role="img" aria-label="Length of the recording before and after shortening pauses"></canvas>
+        <div class="fix-text"><h3>Long pauses</h3><p>Thinking gaps feel twice as long to a listener. Pauses longer than a second shrink to half a second with a soft crossfade. You choose which ones to keep.</p><p class="fix-num" data-num="pauses"></p></div>
+      </article>
+      <article class="fix">
+        <canvas class="fix-pic" data-pic="loud" role="img" aria-label="Loudness meter before and after"></canvas>
+        <div class="fix-text"><h3>Too quiet next to everything else</h3><p>Apps play shows and videos at a set loudness. Clean Take measures yours the way the standards do and sets it to the target, with a limiter so no peak clips.</p><p class="fix-num" data-num="loud"></p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="chain" id="chain" aria-labelledby="chainTitle">
+    <div class="chain-pin" id="chainPin">
+      <div class="chain-copy">
+        <h2 id="chainTitle">What happens when you press nothing</h2>
+        <p class="chain-lede">The same six steps run on every file, in this order. Scroll to watch the sample go through them.</p>
+        <ol class="steps" id="steps">
+          <li data-step="0"><h3>Rumble filter</h3><p>Cuts everything below 80 Hz. Your voice has almost nothing down there, but desks, cars and air vents do.</p></li>
+          <li data-step="1"><h3>Hum filter</h3><p>Finds 50 or 60 Hz buzz in the quiet parts and notches it out, along with every harmonic up to 600 Hz.</p></li>
+          <li data-step="2"><h3>Noise reduction</h3><p>Splits the sound into 1,025 frequency bands, 86 times a second, and turns down each band that is not clearly louder than the room.</p></li>
+          <li data-step="3"><h3>Leveler and compressor</h3><p>Evens out sentences over about a second, then softens sudden loud words.</p></li>
+          <li data-step="4"><h3>Pauses</h3><p>Finds silent stretches, quiets the room inside them and shortens the long ones.</p></li>
+          <li data-step="5"><h3>Loudness and limiter</h3><p>Measures loudness with the ITU-R BS.1770 method, moves it to the target, and keeps true peaks at or below -1 dB.</p></li>
+        </ol>
+      </div>
+      <div class="chain-view glass">
+        <canvas id="chainWave" role="img" aria-label="The sample waveform after each step"></canvas>
+        <p class="chain-cap" id="chainCap">Original</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="targets" id="targets" aria-labelledby="targetsTitle">
+    <div class="sec-head">
+      <h2 id="targetsTitle">How loud should it be?</h2>
+      <p>LUFS is the unit apps use for loudness. Closer to zero is louder. Here is what each preset aims for, and why.</p>
+    </div>
+    <div class="table-wrap glass">
+      <table class="tt">
+        <thead><tr><th scope="col">Where it's going</th><th scope="col">Target</th><th scope="col">Peaks</th><th scope="col">Where the number comes from</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Podcast</th><td>-16 LUFS</td><td>True peak at or below -1 dB</td><td>Apple Podcasts asks for -16 LKFS (the same unit), give or take 1 dB, with true peaks no higher than -1 dB.</td></tr>
+          <tr><th scope="row">Video for X, YouTube</th><td>-14 LUFS</td><td>True peak at or below -1 dB</td><td>Spotify plays music at -14 LUFS by default, and engineers measure YouTube turning loud uploads down to about the same level. X doesn't publish a number, so -14 is a safe middle.</td></tr>
+          <tr><th scope="row">Audiobook (ACX)</th><td>RMS -20 dB</td><td>Peaks at or below -3.5 dB</td><td>ACX (the Audible publishing platform) requires RMS between -23 and -18 dB, peaks no higher than -3 dB, a noise floor no louder than -60 dB, half a second to a second of room tone at the start and one to five seconds at the end.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="targets-note">ACX also wants 44.1 kHz, 192 kbps constant bit rate MP3 files. Clean Take saves WAV at 44.1 kHz; any audio converter can turn it into that MP3 without changing the levels.</p>
+  </section>
+
+  <section class="honest" aria-labelledby="honestTitle">
+    <div class="honest-grid">
+      <div class="honest-col glass">
+        <h2 id="honestTitle">Nothing leaves your device</h2>
+        <p>The file is read by your browser and processed by code on this page. There is no server, no account and no watermark. Once the page has loaded, it even works with Wi-Fi turned off.</p>
+        <p>Your settings are not saved and your recordings are not stored. Close the tab and they are gone.</p>
+      </div>
+      <div class="honest-col glass">
+        <h2>What it can't fix</h2>
+        <ul>
+          <li><strong>Echo in a bare room.</strong> Reverb is mixed into the voice itself. A closet full of clothes or a blanket fort fixes it better than any software.</li>
+          <li><strong>Clipping.</strong> If the recording was so loud it distorted, that sound is lost. Record a little quieter.</li>
+          <li><strong>Other voices or music.</strong> It cleans one voice in a room. It does not separate people or remove a song.</li>
+        </ul>
+        <p class="small">It also does not use AI to rebuild your voice, so you keep sounding like you.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faqTitle">
+    <h2 id="faqTitle">Questions</h2>
+    <div class="faq-list">
+      <details><summary>Is it really free?</summary><p>Yes. There is no paid plan, no sign-up and no watermark. The page is a set of static files, so it costs almost nothing to run.</p></details>
+      <details><summary>Which files work?</summary><p>Anything your browser can play: WAV, MP3, M4A and AAC, OGG and Opus, FLAC in most browsers, and the sound from MP4, MOV and WebM videos. The cleaned file is saved as WAV.</p></details>
+      <details><summary>How long can a recording be?</summary><p>Up to 30 minutes per file. All the work happens in your device's memory, and longer files can make phones and older laptops run out.</p></details>
+      <details><summary>Why is the cleaned file in stereo?</summary><p>For the podcast and video presets the voice is saved as two identical channels. Players send a mono file to both speakers anyway, and loudness targets like -16 LUFS are measured on two channels, so this keeps the number honest. The audiobook preset saves mono, which ACX accepts.</p></details>
+      <details><summary>What does "volume swings" mean in the table?</summary><p>It is the loudness range (LRA, from EBU Tech 3342) in LU: how far apart the quieter and louder parts are. A smaller number means fewer jumps in volume, which matters when people listen in a car or on a train.</p></details>
+      <details><summary>How accurate are the numbers?</summary><p>The loudness meter passes the EBU Tech 3341 test signals within 0.1 LU, and its K-weighting filter matches the coefficients printed in ITU-R BS.1770. True peak is measured with 4x oversampling. The code and its tests are open on GitHub.</p></details>
+      <details><summary>The noise reduction sounds watery. What do I do?</summary><p>Turn "Background noise" down a little. Very strong settings on a very noisy room can leave a fluttery sound. Around 40 to 70% is right for most rooms.</p></details>
+      <details><summary>Can I clean the audio of a video and keep the video?</summary><p>Clean Take gives you the cleaned sound as a WAV. Put it back under your video in any editor, such as CapCut, iMovie or DaVinci Resolve, and mute the original track.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Clean Take by <a href="https://github.com/altairmakes">altairmakes</a>. Code on <a href="https://github.com/altairmakes/clean-take">GitHub</a>.</p>
+  <p class="small">Built with GSAP, Lenis and three.js. The sample voice is a public-domain <a href="https://librivox.org/calculus-made-easy-by-silvanus-p-thompson/">LibriVox</a> reading of <i>Calculus Made Easy</i> (1910); the fan, hum, room and uneven levels were added. Loudness targets are summaries of the platforms' public specs; check the latest versions before you deliver.</p>
+</footer>
+
+<script src="dsp.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="app.js"></script>
+<script src="story.js"></script>
+<script src="scene.js" defer></script>
+</body>
+</html>

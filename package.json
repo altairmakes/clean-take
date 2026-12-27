@@ -1,0 +1,8 @@
+{
+  "name": "clean-take",
+  "private": true,
+  "description": "Clean up voice recordings in the browser: noise reduction, hum removal, leveling, pause trimming and loudness normalization.",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}
